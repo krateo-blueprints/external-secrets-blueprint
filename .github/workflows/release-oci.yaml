@@ -54,6 +54,11 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
+      # The version step below reads helm/<chart>/Chart.yaml, so the repository must be checked out.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
       # chart_version on a dispatch, else the tag. It is not checked here: release-oci's release-preflight
       # checks it against PUBLISHING.md rule 13.
       - name: Resolve the chart version
