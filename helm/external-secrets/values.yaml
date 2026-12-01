@@ -1,0 +1,5 @@
+# Installs the upstream chart and changes nothing about it.
+#
+# No values are set here on purpose. The installer declares no componentValues.external-secrets,
+# so nothing can configure this component today, and inventing defaults would silently change a
+# component that is live and Ready on demo.

@@ -1,0 +1,33 @@
+apiVersion: v2
+name: external-secrets
+type: application
+# Literal, and deliberately EQUAL to the upstream chart version rather than stamped from this
+# repository's tag. A composition's served apiVersion is derived from this number
+# (composition.krateo.io/v<version>), so mirroring upstream keeps an installer pin change
+# repo-only: no served-version move, no GVK migration, and no apparent downgrade. The publishing
+# standard provides for this under "charts that version independently".
+version: "2.14.0"
+appVersion: "v2.14.0"
+icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+home: https://github.com/krateo-blueprints/external-secrets-blueprint
+# OPEN QUESTION for the first release, deliberately left visible rather than guessed. The
+# publishing standard says a chart lists the repository that builds it "next to any upstream
+# projects", and ingress-blueprint's wrappers do list both. But krateo-keycloak-realm's
+# Chart.yaml carries the opposite instruction, with a mechanism: "release tooling resolves the
+# chart version as a tag in each listed repository, so only this repository belongs here."
+# That bites precisely because this chart MIRRORS upstream's version: tag "2.14.0" will exist here
+# and does NOT exist in the upstream repository. Verify against publish-chart.yaml before the
+# first release; if the tooling resolves tags per source, drop the second entry.
+sources:
+  - https://github.com/krateo-blueprints/external-secrets-blueprint
+  - https://github.com/external-secrets/external-secrets
+keywords:
+  - secrets
+  - kubernetes
+  - operator
+maintainers:
+  - name: krateo
+dependencies:
+  - name: external-secrets
+    version: "2.14.0"
+    repository: oci://ghcr.io/external-secrets/charts
