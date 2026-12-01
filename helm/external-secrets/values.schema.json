@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "external-secrets",
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object",
+      "title": "Global values",
+      "description": "Helm global values (injected when this chart is used as a subchart)."
+    },
+    "external-secrets": {
+      "type": "object",
+      "title": "Upstream chart values",
+      "description": "Passthrough to the upstream external-secrets chart. Helm requires subchart values to live under a key named after the subchart, and it validates THIS schema against coalesced values that always carry the subchart full defaults, so this key must exist and must accept them. The consequence is that the generated CRD also accepts anything under spec.external-secrets; that is a cost of helm coalescing, not a choice.",
+      "x-kubernetes-preserve-unknown-fields": true
+    }
+  },
+  "description": "Installs the upstream External Secrets Operator. Passthrough only: this blueprint exists to control the registry, not to change the chart."
+}

@@ -1,0 +1,24 @@
+# external-secrets-blueprint
+
+Krateo blueprint wrapping the upstream external-secrets Helm chart. Published to
+oci://ghcr.io/krateo-blueprints/charts/external-secrets on the operators channel, and pinned as a
+component of the Krateo installer.
+
+## Shape
+- helm/external-secrets/ holds the chart: Chart.yaml, values.yaml, values.schema.json. No templates.
+- The only dependency is upstream external-secrets 2.14.0, from its own OCI registry.
+- values.schema.json has a CLOSED root declaring exactly two keys: global, and external-secrets.
+- external-secrets is an open object because helm validates this schema against coalesced values
+  that always include the subchart's defaults. A typed node would refuse the chart's own
+  defaults at install.
+
+## Versioning
+- The chart version is a LITERAL 2.14.0, equal to upstream, not the CHART_VERSION placeholder.
+- core-provider derives the served apiVersion from it: composition.krateo.io/v2-14-0, kind ExternalSecrets.
+- Mirroring upstream keeps an installer pin change repo-only: no served-version move and no GVK
+  migration of live composition instances.
+- Release by tagging exactly 2.14.0, after lint has passed on the commit.
+
+## Configuration reachable from the installer
+- None today: componentValues.external-secrets is not declared in the installer's schema, and that
+  object is closed, so no value can reach this chart from an Installer CR.
