@@ -1,12 +1,12 @@
 apiVersion: v2
 name: external-secrets
 type: application
-# Literal, and deliberately EQUAL to the upstream chart version rather than stamped from this
-# repository's tag. A composition's served apiVersion is derived from this number
-# (composition.krateo.io/v<version>), so mirroring upstream keeps an installer pin change
-# repo-only: no served-version move, no GVK migration, and no apparent downgrade. The publishing
-# standard provides for this under "charts that version independently".
-version: "2.14.0"
+# The CHART_VERSION placeholder, stamped from the release tag by release-oci. The published version
+# is the tag, exactly, and the tag must equal the upstream chart version in `dependencies:` below
+# (the release workflow refuses anything else). That keeps this chart's version EQUAL to upstream's,
+# so an installer pin change stays repo-only: a composition's served apiVersion
+# (composition.krateo.io/v<version>) does not move, and there is no GVK migration or apparent downgrade.
+version: CHART_VERSION
 appVersion: "v2.14.0"
 icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
 home: https://github.com/krateo-blueprints/external-secrets-blueprint
