@@ -12,6 +12,10 @@ timestamp: 2026-11-17T00:00:00+00:00
 ---
 # Log
 
+## Unreleased: a README in the package
+
+Says what the operator does, that a cluster gets it only once, and what deleting it deletes. The chart's version has to equal upstream's, so it is published with the next upstream version.
+
 ## 2.14.0 — initial
 
 Created 2026-11-17.
