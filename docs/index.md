@@ -18,8 +18,8 @@ Wraps the upstream [`external-secrets`](https://github.com/external-secrets/exte
 |---|---|
 | published | `oci://ghcr.io/krateo-blueprints/charts/external-secrets` |
 | channel | operators |
-| chart version | `2.14.0`, a literal mirroring upstream |
-| generated kind | `ExternalSecrets`, served at `composition.krateo.io/v2-14-0` |
+| chart version | `2.15.0`, a literal mirroring upstream |
+| generated kind | `ExternalSecrets`, served at `composition.krateo.io/v2-15-0` |
 
 It exists to publish this component from a registry Krateo controls. The upstream chart already ships a root `values.schema.json`, so unlike the `kyverno` blueprint it fixes no defect and changes nothing about the chart.
 

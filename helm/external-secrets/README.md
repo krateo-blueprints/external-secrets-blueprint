@@ -4,14 +4,13 @@ Installs the [External Secrets Operator](https://external-secrets.io/). It reads
 AWS Secrets Manager, Azure Key Vault, HashiCorp Vault or OpenBao, and keeps them up to date as Kubernetes Secrets.
 
 ## Install it only once per cluster
-**Krateo doesn't refuse a second copy yet, and removing one does damage.** The copy takes over the definitions of the first operator. Deleting the copy
-then deletes these definitions, and Kubernetes deletes every `ExternalSecret` and every store with them. The Kubernetes Secrets made from them can go too.
-
-To check first: if this command shows anything, the operator is already there and you can use it.
+A second installation is refused, also in another namespace. Use the operator that is already there. This command finds it:
 
 ```sh
-kubectl get crd externalsecrets.external-secrets.io
+kubectl get deployments --all-namespaces --selector app.kubernetes.io/name=external-secrets
 ```
+
+Versions up to 2.14.0 don't refuse it, and deleting such a second copy deletes the definitions, with every `ExternalSecret` and store in the cluster.
 
 ## What must exist first
 Nothing for the operator. To use it, you need a secret store and an access to it.
@@ -27,4 +26,21 @@ Create a `SecretStore` that says where the secrets are, then an `ExternalSecret`
 ## Delete it
 **Deleting it deletes the definitions, and with them every `ExternalSecret` and store in the cluster.** Kubernetes Secrets that were made with the
 default setting (`creationPolicy: Owner`) go too, so programs that need them stop working at their next start. Nothing is deleted in the store outside
-the cluster. Nothing of the operator stays behind.
+the cluster.
+
+**Delete every `ExternalSecret` first, while the operator still runs.** Then nothing of the operator stays behind:
+
+```sh
+kubectl delete externalsecrets --all --all-namespaces
+```
+
+If you deleted the operator first, the definition `externalsecrets.external-secrets.io` stays and waits for it. This releases it:
+
+```sh
+kubectl get externalsecrets --all-namespaces -o jsonpath='{range .items[*]}{.metadata.namespace} {.metadata.name}{"\n"}{end}' |
+while read -r namespace name; do
+  kubectl -n "$namespace" patch externalsecret "$name" --type=merge -p '{"metadata":{"finalizers":null}}' </dev/null
+done
+```
+
+Don't install the operator again before that definition is gone. Otherwise the definition disappears after the installation, and the operator runs without it.
