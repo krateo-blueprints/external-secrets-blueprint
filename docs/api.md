@@ -19,12 +19,12 @@ core-provider generates a CRD from this chart's `values.schema.json`:
 |---|---|
 | kind | `ExternalSecrets` |
 | group | `composition.krateo.io` |
-| served version | `composition.krateo.io/v2-14-0` |
+| served version | `composition.krateo.io/v2-15-0` |
 | scope | namespaced |
 
 ## The served version is derived from the chart version
 
-`composition.krateo.io/v2-14-0` comes from chart version `2.14.0`. **That is why this chart mirrors upstream's
+`composition.krateo.io/v2-15-0` comes from chart version `2.15.0`. **That is why this chart mirrors upstream's
 version instead of carrying its own line:** changing the chart version moves the served
 apiVersion, and moving the served apiVersion on a component with live composition instances is a
 GVK migration, not a version bump.

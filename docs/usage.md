@@ -20,7 +20,7 @@ core-provider. There is no standalone `helm install` path.
 ```yaml
 # the installer's component pin
 - name: external-secrets
-  version: "2.14.0"
+  version: "2.15.0"
   repo: oci://ghcr.io/krateo-blueprints/charts
 ```
 

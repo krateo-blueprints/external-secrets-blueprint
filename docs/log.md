@@ -12,9 +12,12 @@ timestamp: 2026-11-17T00:00:00+00:00
 ---
 # Log
 
-## Unreleased: a README in the package
+## 2.15.0
 
-Says what the operator does, that a cluster gets it only once, and what deleting it deletes. The chart's version has to equal upstream's, so it is published with the next upstream version.
+- **A second installation is refused**, also in another namespace. Krateo takes over objects that already exist, so deleting a second copy used to delete all 25
+  definitions of the first one.
+- The package has a README. It says how to delete the operator cleanly: every `ExternalSecret` first, then the operator.
+- Upstream 2.15.0. In the chart only descriptions in two store definitions changed.
 
 ## 2.14.0 — initial
 

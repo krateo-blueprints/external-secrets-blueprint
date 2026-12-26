@@ -7,7 +7,7 @@ type: application
 # so an installer pin change stays repo-only: a composition's served apiVersion
 # (composition.krateo.io/v<version>) does not move, and there is no GVK migration or apparent downgrade.
 version: CHART_VERSION
-appVersion: "v2.14.0"
+appVersion: "v2.15.0"
 icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
 home: https://github.com/krateo-blueprints/external-secrets-blueprint
 # OPEN QUESTION for the first release, deliberately left visible rather than guessed. The
@@ -15,7 +15,7 @@ home: https://github.com/krateo-blueprints/external-secrets-blueprint
 # projects", and ingress-blueprint's wrappers do list both. But krateo-keycloak-realm's
 # Chart.yaml carries the opposite instruction, with a mechanism: "release tooling resolves the
 # chart version as a tag in each listed repository, so only this repository belongs here."
-# That bites precisely because this chart MIRRORS upstream's version: tag "2.14.0" will exist here
+# That bites precisely because this chart MIRRORS upstream's version: tag "2.15.0" will exist here
 # and does NOT exist in the upstream repository. Verify against publish-chart.yaml before the
 # first release; if the tooling resolves tags per source, drop the second entry.
 sources:
@@ -29,5 +29,5 @@ maintainers:
   - name: krateo
 dependencies:
   - name: external-secrets
-    version: "2.14.0"
+    version: "2.15.0"
     repository: oci://ghcr.io/external-secrets/charts

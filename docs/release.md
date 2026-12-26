@@ -15,7 +15,7 @@ timestamp: 2026-11-17T00:00:00+00:00
 
 ## The tag rule
 
-**Tag exactly `2.14.0`: a release tag must equal the wrapped upstream dependency version.**
+**Tag exactly `2.15.0`: a release tag must equal the wrapped upstream dependency version.**
 
 The tag is the published chart version. `helm/external-secrets/Chart.yaml` carries the `CHART_VERSION`
 placeholder, which `release-oci.yaml` stamps from the tag; nothing is rewritten and nothing is
@@ -43,5 +43,5 @@ A manual run (`workflow_dispatch`) is a dry run by default and needs `chart_vers
 ## Bumping the upstream version
 
 Change the dependency version and `appVersion` together, then tag the new dependency version (the tag must equal it). Changing the version moves the served apiVersion
-(`composition.krateo.io/v2-14-0`), so on any cluster with live instances of `ExternalSecrets` that is a migration and
+(`composition.krateo.io/v2-15-0`), so on any cluster with live instances of `ExternalSecrets` that is a migration and
 needs planning, not just a tag.

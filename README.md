@@ -14,12 +14,12 @@ source of truth and nothing else.
 
 Not installed directly. It is pinned as a component of the Krateo installer and rendered as a
 composition by core-provider, which generates a `ExternalSecrets` CRD from this chart's
-`values.schema.json` and serves it at `composition.krateo.io/v2-14-0`.
+`values.schema.json` and serves it at `composition.krateo.io/v2-15-0`.
 
 ```yaml
 # the installer's component pin
 - name: external-secrets
-  version: "2.14.0"
+  version: "2.15.0"
   repo: oci://ghcr.io/krateo-blueprints/charts
 ```
 
@@ -56,6 +56,6 @@ Nothing. `values.yaml` sets no value deliberately, because the installer declare
 ## Develop & release
 
 `lint.yaml` must pass on a commit before `release-oci.yaml` will publish it — the release
-refuses a commit no lint run ever succeeded on. Then tag **exactly `2.14.0`**: the tag is the published chart version, stamped into
+refuses a commit no lint run ever succeeded on. Then tag **exactly `2.15.0`**: the tag is the published chart version, stamped into
 `Chart.yaml`'s `CHART_VERSION` placeholder, and it must equal the wrapped upstream dependency version
 (the release refuses any other tag). See [docs/release.md](docs/release.md).
