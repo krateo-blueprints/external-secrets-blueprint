@@ -12,6 +12,16 @@ timestamp: 2026-11-17T00:00:00+00:00
 ---
 # Log
 
+## 3.0.0
+
+- Upstream 3.0.0. `external-secrets.io/v1beta1` is gone: `ExternalSecret`, `ClusterExternalSecret`, `SecretStore` and `ClusterSecretStore` exist only as `v1`.
+  `PushSecret` and the generators stay at `v1alpha1`.
+- The Kubernetes roles `edit` and `admin` no longer allow writing stores and generators.
+- Kubernetes 1.30 or newer. The chart now says so itself, because Helm doesn't check the minimum of a dependency.
+- The package's README says what to check before the update from version 2.
+- The README's commands for deleting now use the full name `externalsecrets.external-secrets.io`. In a cluster with Krateo the short name `externalsecrets`
+  means the installation itself, so the command in the README of 2.15.0 deletes the operator instead of the `ExternalSecret`s.
+
 ## 2.15.0
 
 - **A second installation is refused**, also in another namespace. Krateo takes over objects that already exist, so deleting a second copy used to delete all 25

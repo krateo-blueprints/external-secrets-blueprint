@@ -2,7 +2,7 @@
 # defaults. This is the only shape an installer-managed instance can have today, because
 # componentValues.external-secrets is not declared in the installer's schema.
 ---
-apiVersion: composition.krateo.io/v2-14-0
+apiVersion: composition.krateo.io/v3-0-0
 kind: ExternalSecrets
 metadata:
   name: external-secrets

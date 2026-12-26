@@ -14,7 +14,7 @@ timestamp: 2026-11-17T00:00:00+00:00
 [composition.yaml](composition.yaml) is the composition as the installer emits it.
 
 ```yaml
-apiVersion: composition.krateo.io/v2-14-0
+apiVersion: composition.krateo.io/v3-0-0
 kind: ExternalSecrets
 metadata:
   name: external-secrets
