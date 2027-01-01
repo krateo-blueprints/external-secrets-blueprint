@@ -38,9 +38,9 @@ core-provider's crdgen turns the same file into the CRD that validates what a us
 composition spec. One file, two audiences — which is why the root is closed while the subchart
 key must be open. See [configuration.md](configuration.md).
 
-**The served apiVersion derives from the chart version.** `composition.krateo.io/v3-0-0` comes from `3.0.0`.
-So the chart mirrors upstream's version rather than carrying a Krateo line: any other number
-would move the served apiVersion and turn an installer pin change into a GVK migration of live
+**The served apiVersion derives from the chart version.** `composition.krateo.io/v3-0-1` comes from `3.0.1`.
+So the chart follows upstream's version rather than carrying a Krateo line, and only a repair of our own raises the patch
+version: any other number would move the served apiVersion and turn an installer pin change into a GVK migration of live
 composition instances. See [api.md](api.md).
 
 ## What this chart does not do

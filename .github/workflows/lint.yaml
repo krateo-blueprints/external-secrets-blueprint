@@ -40,6 +40,12 @@ jobs:
           find . -type f -name Chart.yaml -not -path '*/charts/*' -not -path './.git/*' \
             -exec sed -i "s/CHART_VERSION/0.0.0-ci/g" {} +
 
+      - name: Text fields are checked
+        run: |
+          set -euo pipefail
+          helm dependency update helm/external-secrets
+          python3 -I .github/scripts/check_text_fields.py helm/external-secrets
+
       - name: helm template + lint every chart (informational)
         run: |
           set -uo pipefail

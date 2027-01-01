@@ -56,6 +56,6 @@ Nothing. `values.yaml` sets no value deliberately, because the installer declare
 ## Develop & release
 
 `lint.yaml` must pass on a commit before `release-oci.yaml` will publish it — the release
-refuses a commit no lint run ever succeeded on. Then tag **exactly `3.0.0`**: the tag is the published chart version, stamped into
-`Chart.yaml`'s `CHART_VERSION` placeholder, and it must equal the wrapped upstream dependency version
-(the release refuses any other tag). See [docs/release.md](docs/release.md).
+refuses a commit no lint run ever succeeded on. Then tag **`3.0.1`**: the tag is the published chart version, stamped into
+`Chart.yaml`'s `CHART_VERSION` placeholder, and it has the major and minor version
+of the wrapped upstream chart, with the same or a higher patch version (the release refuses any other tag). See [docs/release.md](docs/release.md).

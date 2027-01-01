@@ -12,6 +12,12 @@ timestamp: 2026-11-17T00:00:00+00:00
 ---
 # Log
 
+## 3.0.1
+
+- Still upstream 3.0.0. Text fields are checked before anything is installed: a text that the vendor's chart can't take is refused, and the order's
+  status names the check.
+- The release accepts a higher patch version than upstream's, for a repair of our own like this one.
+
 ## 3.0.0
 
 - Upstream 3.0.0. `external-secrets.io/v1beta1` is gone: `ExternalSecret`, `ClusterExternalSecret`, `SecretStore` and `ClusterSecretStore` exist only as `v1`.

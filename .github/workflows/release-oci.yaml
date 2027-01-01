@@ -8,11 +8,12 @@
 #   - the index: it pulls the chart back from GHCR and calls the org's one publisher.
 #
 # This file supplies the triggers, our OCI path, the channel and three checks the shared workflow does not
-# make: the commit being released passed lint, the tag equals the wrapped upstream version, and the packages are exactly our one chart.
+# make: the commit being released passed lint, the tag fits the wrapped upstream version, and the packages are exactly our one chart.
 #
 # The published version is the tag, nothing else: helm/external-secrets/Chart.yaml carries the CHART_VERSION
 # placeholder, which release-oci stamps from the tag (or from chart_version on a dispatch). This
-# chart mirrors the upstream chart it wraps, so the tag must equal the upstream dependency version;
+# chart follows the upstream chart it wraps: same major and minor version, and the patch version is upstream's or, after
+# a repair of our own, a higher one;
 # the preflight job below enforces that.
 #
 # oci_repo is set explicitly: the shared default is krateo-platformops/charts. secrets.GITHUB_TOKEN is
@@ -72,10 +73,10 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "release version $v"
 
-      # This chart mirrors the upstream chart it wraps: the release tag must equal that dependency's version,
-      # or the published chart would claim a version upstream never had. Pins in Chart.yaml are not changed
-      # here; this only reads them.
-      - name: The version must equal the wrapped upstream chart version
+      # This chart follows the upstream chart it wraps: same major and minor version. The patch version is upstream's or a
+      # higher one, because a published version can't be replaced and a repair of our own needs a number too. Which upstream
+      # version is inside is in Chart.yaml (dependencies and appVersion); this only reads it.
+      - name: The version must fit the wrapped upstream chart version
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -85,11 +86,16 @@ jobs:
             echo "::error::helm/external-secrets/Chart.yaml has no external-secrets dependency to compare the version with"
             exit 1
           fi
-          if [ "$VERSION" != "$dep" ]; then
-            echo "::error::release version ${VERSION} must equal the wrapped upstream external-secrets chart version ${dep}"
+          plain='^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$'
+          if ! [[ "$VERSION" =~ $plain ]] || ! [[ "$dep" =~ $plain ]]; then
+            echo "::error::release version ${VERSION} and upstream external-secrets chart version ${dep} must both be a plain X.Y.Z"
             exit 1
           fi
-          echo "version ${VERSION} equals the upstream dependency"
+          if [ "${VERSION%.*}" != "${dep%.*}" ] || [ "${VERSION##*.}" -lt "${dep##*.}" ]; then
+            echo "::error::release version ${VERSION} must be the wrapped upstream external-secrets chart version ${dep}, or the same major and minor version with a higher patch version"
+            exit 1
+          fi
+          echo "version ${VERSION} fits the upstream dependency ${dep}"
 
       # PUBLISHING.md rule 10. This asserts only what it can see: that THIS commit has a concluded,
       # successful run of lint.yaml (which runs on every push to main and on every pull request).

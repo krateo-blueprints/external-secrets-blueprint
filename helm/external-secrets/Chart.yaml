@@ -2,10 +2,9 @@ apiVersion: v2
 name: external-secrets
 type: application
 # The CHART_VERSION placeholder, stamped from the release tag by release-oci. The published version
-# is the tag, exactly, and the tag must equal the upstream chart version in `dependencies:` below
-# (the release workflow refuses anything else). That keeps this chart's version EQUAL to upstream's,
-# so an installer pin change stays repo-only: a composition's served apiVersion
-# (composition.krateo.io/v<version>) does not move, and there is no GVK migration or apparent downgrade.
+# is the tag, exactly. It follows the upstream chart version in `dependencies:` below: same major and minor version, and
+# the same patch version or, after a repair of our own, a higher one (the release workflow refuses anything else).
+# A new version moves a composition's served apiVersion (composition.krateo.io/v<version>).
 version: CHART_VERSION
 appVersion: "v3.0.0"
 # The minimum of the upstream chart. Helm checks it only on the chart it installs, not on a dependency, so it is repeated here.

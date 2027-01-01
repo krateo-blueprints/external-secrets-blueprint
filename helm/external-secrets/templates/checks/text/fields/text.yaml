@@ -1,0 +1,87 @@
+{{- /*
+Text fields are checked, names of labels and annotations too. Everything under "external-secrets" is forwarded to the upstream chart, also what the form doesn't list, so all of it is checked here.
+The lists follow how upstream external-secrets 3.0.0 writes each value: read its templates again when that version changes.
+  $free    written as a block or in quotes: any text
+  $plain   a text inside a $free value that is also written without quotes
+  $inline  written behind other text on the same line, so it may begin with anything
+  $quoted  written between double quotes that the upstream chart adds
+  $run     run as a template by the upstream chart: only the forms in $allowed
+  $label   written as the name of a label
+The folder is this deep on purpose: Helm renders the deepest templates first, so the check comes before the upstream chart uses a value.
+*/ -}}
+{{- define "external-secrets-blueprint.text" -}}
+{{- $freeAt := list "/global" "/commonLabels" "/crds/annotations" "/dnsConfig" "/extraContainers" "/extraObjects" "/generatorStatePolicy/additionalUsernames"
+  "/genericTargets/resources" "/grafanaDashboard/annotations" "/grafanaDashboard/extraLabels" "/grafanaDashboard/namespace"
+  "/grafanaDashboard/sidecarLabelValue" "/livenessProbe/spec" "/podSpecExtra" "/readinessProbe/spec" "/service/ipFamilies"
+  "/serviceMonitor/additionalLabels" "/serviceMonitor/metricRelabelings" "/serviceMonitor/namespace" "/serviceMonitor/relabelings"
+  "/webhook/annotations" "/webhook/certManager/cert/annotations" "/webhook/certManager/cert/duration" "/webhook/certManager/cert/issuerRef"
+  "/webhook/certManager/cert/privateKey" "/webhook/certManager/cert/renewBefore" "/webhook/lifecycle" "/webhook/secretAnnotations"
+  "/webhook/service/annotations" "/webhook/service/labels" "/bitwarden-sdk-server/affinity" "/bitwarden-sdk-server/commonLabels"
+  "/bitwarden-sdk-server/deploymentAnnotations" "/bitwarden-sdk-server/deploymentLabels" "/bitwarden-sdk-server/extraEnv"
+  "/bitwarden-sdk-server/image/tls/volumeMounts" "/bitwarden-sdk-server/image/tls/volumes" "/bitwarden-sdk-server/imagePullSecrets"
+  "/bitwarden-sdk-server/ingress" "/bitwarden-sdk-server/nodeSelector" "/bitwarden-sdk-server/podAnnotations" "/bitwarden-sdk-server/podDnsConfig"
+  "/bitwarden-sdk-server/podLabels" "/bitwarden-sdk-server/podSecurityContext" "/bitwarden-sdk-server/resources"
+  "/bitwarden-sdk-server/securityContext" "/bitwarden-sdk-server/service/annotations" "/bitwarden-sdk-server/service/labels"
+  "/bitwarden-sdk-server/serviceAccount/annotations" "/bitwarden-sdk-server/serviceAccount/labels" "/bitwarden-sdk-server/tolerations"
+  "/bitwarden-sdk-server/global" }}
+{{- /* The operator, its webhook and its certificate part write these in the same way. */}}
+{{- range $part := list "" "/webhook" "/certController" }}
+{{- range list "affinity" "deploymentAnnotations" "extraEnv" "extraInitContainers" "extraVolumeMounts" "extraVolumes" "hostAliases" "imagePullSecrets"
+  "metrics/service/annotations" "networkPolicy/egress" "networkPolicy/ingress" "nodeSelector" "podAnnotations" "podDisruptionBudget/nameOverride"
+  "podLabels" "podSecurityContext" "resources" "runtimeClassName" "schedulerName" "securityContext" "serviceAccount/annotations"
+  "serviceAccount/extraLabels" "strategy" "tolerations" "topologySpreadConstraints" }}
+{{- $freeAt = append $freeAt (printf "%s/%s" $part .) }}
+{{- end }}
+{{- end }}
+{{- $plain := list "/extraObjects/-" "/global/repository" "/livenessProbe/spec/address" "/livenessProbe/spec/port" "/livenessProbe/spec/httpGet/port" }}
+{{- $inline := list "/extraArgs" "/webhook/extraArgs" "/certController/extraArgs" "/livenessProbe/spec/address" "/webhook/readinessProbe/address"
+  "/certController/readinessProbe/address" }}
+{{- $quoted := list "/bitwarden-sdk-server/image/repository" "/bitwarden-sdk-server/image/tag" }}
+{{- $label := list "/grafanaDashboard/sidecarLabel" }}
+{{- $runAt := list "/extraInitContainers" "/webhook/extraInitContainers" "/certController/extraInitContainers" "/extraObjects" }}
+{{- $allowed := "\\{\\{ ?`\\{\\{[^`]*\\}\\}` ?\\}\\}|\\{\\{ ?\\.(Release\\.(Name|Namespace)|Chart\\.(Name|Version|AppVersion)) ?\\}\\}" }}
+{{- $free := or .free (has .path $freeAt) }}
+{{- if and (has .path $plain) (kindIs "string" .value) }}{{ $free = false }}{{ end }}
+{{- $run := or .run (has .path $runAt) }}
+{{- if kindIs "string" .value }}
+{{- $text := .value }}
+{{- if $run }}
+{{- $text = regexReplaceAll $allowed $text "x" }}
+{{- if contains "{{" $text }}
+{{- fail "a text field has a template that is not supported here. Write the value itself" }}
+{{- end }}
+{{- end }}
+{{- if or .name (not $free) }}
+{{- if regexMatch "[\\x00-\\x1f\\x7f-\\x9f\u2028\u2029\ufeff]" $text }}
+{{- fail "a text field has a line break or another control character. Write it on one line" }}
+{{- end }}
+{{- end }}
+{{- if not $free }}
+{{- $closed := and (not (hasSuffix "nameoverride" (lower .path))) (regexMatch "^ *(\"([^\"\\\\]|\\\\.)*\"|'([^']|'')*') *$" $text) }}
+{{- if and (not $closed) (regexMatch ":( |$)" $text) }}
+{{- fail "a text field has a colon before a space or at its end. Write it without" }}
+{{- end }}
+{{- if and (not $closed) (not (has .path $inline)) (not (has (dir .path) $inline)) (regexMatch "^ *[\\[{&!|>\"']" $text) }}
+{{- fail "a text field begins with a character that has a special meaning. Write only the value itself, without quotation marks or brackets" }}
+{{- end }}
+{{- if and (has .path $quoted) (regexMatch "[\"\\\\]" $text) }}
+{{- fail "a text field has a quotation mark or a backslash. Write it without" }}
+{{- end }}
+{{- if and (has .path $label) (not (regexMatch "^[A-Za-z0-9./_-]*$" $text)) }}
+{{- fail "the name of a label may only have letters, digits and . / _ -" }}
+{{- end }}
+{{- end }}
+{{- else if kindIs "map" .value }}
+{{- $path := .path }}
+{{- range $key, $value := .value }}
+{{- include "external-secrets-blueprint.text" (dict "path" (printf "%s/(name)" $path) "value" $key "free" $free "run" $run "name" true) }}
+{{- include "external-secrets-blueprint.text" (dict "path" (printf "%s/%s" $path ($key | replace "/" "")) "value" $value "free" $free "run" $run) }}
+{{- end }}
+{{- else if kindIs "slice" .value }}
+{{- $path := .path }}
+{{- range .value }}
+{{- include "external-secrets-blueprint.text" (dict "path" (printf "%s/-" $path) "value" . "free" $free "run" $run) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- include "external-secrets-blueprint.text" (dict "path" "" "value" (index .Values "external-secrets") "free" false "run" false) }}
